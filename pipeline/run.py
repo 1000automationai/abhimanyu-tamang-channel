@@ -7,7 +7,7 @@ import shutil
 import subprocess
 import sys
 
-from . import build, config, research, safety, script_writer, youtube
+from . import build, config, ideas, research, safety, script_writer, youtube
 
 
 def load_history():
@@ -60,6 +60,7 @@ def main():
     ap.add_argument("--minutes", type=int, default=None, help="override target length (e.g. 2 for a test)")
     ap.add_argument("--reels", type=int, default=5)
     ap.add_argument("--no-upload", action="store_true")
+    ap.add_argument("--topic", type=int, default=None, help="which of the evening's 5 topic options to make (1-5)")
     a = ap.parse_args()
     if a.minutes:
         config.TARGET_MINUTES = a.minutes
@@ -70,9 +71,14 @@ def main():
     os.makedirs(config.PUBLIC_DIR, exist_ok=True)
 
     history = load_history()
-    pillar = script_writer.pick_pillar(history)
     news = research.fetch_items()
-    topic = script_writer.choose_topic(pillar, news, history)
+    topic, pillar = ideas.chosen_topic(a.topic)
+    if topic and not a.no_upload and any(h.get("ideas_date") == topic.get("_ideas_date") for h in history):
+        print("[run] tonight's video was already made from this topic list - nothing to do")
+        return
+    if not topic:  # no evening list (e.g. first run) -> pick automatically
+        pillar = script_writer.pick_pillar(history)
+        topic = script_writer.choose_topic(pillar, news, history)
     print("[topic]", json.dumps(topic, ensure_ascii=False))
 
     ok, script = False, None
@@ -115,7 +121,8 @@ def main():
     desc = description(script, props)
     open(os.path.join(config.OUT_DIR, "description.txt"), "w", encoding="utf-8").write(desc)
 
-    entry = {"date": today, "pillar": pillar, "title": script.get("title"), "youtube": None, "reels": []}
+    entry = {"date": today, "ideas_date": (topic or {}).get("_ideas_date"), "pillar": pillar,
+             "title": script.get("title"), "youtube": None, "reels": []}
     if not a.no_upload and youtube.ready():
         entry["youtube"] = youtube.upload(video, script["title"], desc, script.get("tags", []), thumb)
         for out, reel in reel_files:

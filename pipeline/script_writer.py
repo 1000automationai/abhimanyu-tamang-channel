@@ -59,7 +59,11 @@ Length: about {words} spoken words in total ({config.TARGET_MINUTES} minutes). N
 presenter in first person, friendly and energetic, short sentences, no stage directions, no emojis.
 Structure: hook scene (payoff in first 10 seconds), then 4-6 chapters of 2-4 minutes, then outro
 (recap + "free resources in the newsletter, link in the description" + one watch-next line).
-Each scene's narration is 20-70 words. {VISUAL_TYPES}
+Each scene's narration is 20-70 words.
+Voice rules: never say "I tested", "I use", "I saved", "I made" or describe personal results (the presenter is
+an AI version of the owner and has not personally done these things). Say "let's look at", "here's how", "you can".
+Only state prices, numbers or features that appear in the reference headlines or on the tool's own site, and list
+each one in "sources". Do not mention other creators' channels or private incidents from forums. {VISUAL_TYPES}
 
 Also write 5 vertical reels (30-60 s each, 70-140 words narration total per reel, hook in first sentence,
 last line points to the full video on the channel), each with 2-4 scenes in the same scene format.

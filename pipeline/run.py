@@ -81,6 +81,12 @@ def main():
         print(f"[script] attempt {attempt + 1}: {script_writer.word_count(script)} words")
         ok, script, report = safety.check(script)
         write_json(os.path.join(config.OUT_DIR, f"safety_report_{attempt + 1}.json"), report)
+        final = report.get("after_fix", report)
+        print("[safety] passed" if ok else "[safety] blocked:")
+        for h in final.get("rule_hits", [])[:10]:
+            print("   word filter:", h)
+        for prob in (final.get("review") or {}).get("problems", [])[:10]:
+            print("   reviewer:", str(prob)[:400])
         if ok:
             break
     write_json(os.path.join(config.OUT_DIR, "script.json"), script)

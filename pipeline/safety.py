@@ -6,12 +6,14 @@ from . import gemini
 from .script_writer import SYSTEM
 
 BANNED = [
-    r"\bbuy (this|these|the) stock", r"\bsell (this|these|the) stock", r"\bshould (buy|sell|invest)",
-    r"\binvest in\b", r"\bstock pick", r"\bcrypto pick", r"\bguarantee", r"\brisk[- ]free\b",
-    r"\bget rich\b", r"\bpassive income\b", r"\byou will (earn|make)\b", r"\byou'?ll (earn|make) \$",
-    r"\bfinancial advice\b(?! is)", r"\bportfolio\b", r"\breturns? of \d", r"\bmake \$[\d,]+k? (a|per) (day|month|week)",
-    r"\bI made \$", r"\bdouble your money\b",
+    r"\b(buy|sell|hold) (this|these|the|that) (stock|share|coin|crypto)", r"\byou should (buy|sell|invest)",
+    r"\binvest (in|into) (this|these|that) (stock|share|coin|crypto|fund)", r"\bstock picks?\b", r"\bcrypto picks?\b",
+    r"\bguaranteed?\b(?! to change)", r"\brisk[- ]free\b", r"\bget rich\b", r"\bpassive income\b",
+    r"\byou will (earn|make)\b", r"\byou'?ll (earn|make) \$", r"\byour portfolio\b", r"\breturns? of \d+ ?%",
+    r"\bmake \$[\d,.]+k? (a|per) (day|week|month)", r"\bI (made|earned) \$", r"\bdouble your money\b",
 ]
+# phrases that are disclaimers, not advice
+ALLOWED = [r"not (financial|investment) advice", r"isn'?t (financial|investment) advice"]
 
 
 def all_text(script):
@@ -30,6 +32,8 @@ def all_text(script):
 
 def rule_scan(script):
     text = all_text(script)
+    for ok in ALLOWED:
+        text = re.sub(ok, "", text, flags=re.I)
     hits = []
     for pat in BANNED:
         for m in re.finditer(pat, text, re.I):

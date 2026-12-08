@@ -12,8 +12,11 @@ on:
       upload:
         description: "Upload to YouTube? (true/false)"
         default: "false"
+      topic:
+        description: "Which of tonight's 5 topic options to make (1-5, blank = top-ranked)"
+        default: ""
   schedule:
-    - cron: "23 1 * * *" # every day 06:53 India time; only runs when repo variable ENABLE_DAILY = true
+    - cron: "7 20 * * *" # every day 1:37 AM India time (after the owner's 7 PM-1 AM choice window); only when ENABLE_DAILY = true
 
 concurrency:
   group: daily-video
@@ -57,6 +60,7 @@ jobs:
           ARGS=""
           if [ -n "${{ inputs.minutes }}" ]; then ARGS="$ARGS --minutes ${{ inputs.minutes }}"; fi
           if [ -n "${{ inputs.reels }}" ]; then ARGS="$ARGS --reels ${{ inputs.reels }}"; fi
+          if [ -n "${{ inputs.topic }}" ]; then ARGS="$ARGS --topic ${{ inputs.topic }}"; fi
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.upload }}" != "true" ]; then ARGS="$ARGS --no-upload"; fi
           python -m pipeline.run $ARGS
 

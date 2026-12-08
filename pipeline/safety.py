@@ -30,11 +30,18 @@ def all_text(script):
     return "\n".join(parts)
 
 
+BLOCKED_SOURCES = ("reddit.com", "quora.com", "x.com/", "twitter.com", "facebook.com", "tiktok.com", "discord")
+
+
 def rule_scan(script):
     text = all_text(script)
     for ok in ALLOWED:
         text = re.sub(ok, "", text, flags=re.I)
     hits = []
+    for src in script.get("sources", []):
+        url = str(src.get("url", "")).lower()
+        if any(b in url for b in BLOCKED_SOURCES):
+            hits.append(f"forum/social source not allowed as evidence: {url[:80]}")
     for pat in BANNED:
         for m in re.finditer(pat, text, re.I):
             start = max(0, m.start() - 60)

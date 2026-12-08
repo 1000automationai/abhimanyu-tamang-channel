@@ -1,0 +1,83 @@
+"""Pick today's topic and write the full video script as structured JSON."""
+import datetime as dt
+import json
+import os
+
+from . import config, gemini
+
+RULES = open(os.path.join(config.ROOT, "SCRIPT-RULEBOOK.md"), encoding="utf-8").read()
+INSIGHTS = open(os.path.join(config.ROOT, "INSIGHTS.md"), encoding="utf-8").read()
+
+SYSTEM = f"""You are the head writer for the YouTube channel "{config.CHANNEL_NAME}".
+Audience: {config.AUDIENCE}. Style reference: Vaibhav Sisinty - dark minimal motion graphics,
+fast payoff, clear chapters, real demos, practical and energetic.
+Follow this rulebook exactly. Breaking a hard rule means the script is thrown away:
+
+{RULES}
+
+INSIGHTS.md (the ONLY personal facts about the owner you may use):
+{INSIGHTS}
+"""
+
+VISUAL_TYPES = """Each scene has ONE visual. Allowed visual types and fields:
+- "title":   {"type":"title","heading":"<=8 words","sub":"<=12 words"}
+- "bullets": {"type":"bullets","heading":"<=8 words","items":["<=7 words", ... 2-4 items]}
+- "stat":    {"type":"stat","value":"e.g. $0 or 10x or 3 hours","label":"<=10 words","source":"url or ''"}
+- "screen":  {"type":"screen","url":"a real public https page of the tool being shown","heading":"<=8 words","highlight":["1-3 short words to highlight"]}
+- "compare": {"type":"compare","left":"<=4 words","right":"<=4 words","left_items":["..."],"right_items":["..."]}
+- "quote":   {"type":"quote","text":"<=20 words","by":"who said it"}
+Use "screen" whenever a real tool or website is discussed (at least one per chapter)."""
+
+
+def pick_pillar(history):
+    n = len(history)
+    if dt.date.today().weekday() == 6:  # Sunday = weekly news roundup
+        return "news"
+    return config.ROTATION[n % len(config.ROTATION)]
+
+
+def choose_topic(pillar, news, history):
+    done = [h["title"] for h in history[-60:]]
+    prompt = f"""Pick ONE video topic for today.
+Pillar: {pillar} - {config.PILLARS[pillar]}
+Fresh headlines (use them for timeliness; prefer real, testable tools):
+{json.dumps(news, ensure_ascii=False)[:9000]}
+Already published (do not repeat): {json.dumps(done)}
+Return JSON: {{"topic":"...", "angle":"why viewers click", "working_title":"<=70 chars using a title formula from the rulebook",
+"source_urls":["urls from the headlines that back the topic"]}}"""
+    return gemini.generate(prompt, system=SYSTEM, temperature=0.9, max_tokens=2000)
+
+
+def write_script(topic, pillar, news):
+    words = config.TARGET_MINUTES * config.WORDS_PER_MINUTE
+    prompt = f"""Write the complete script for today's long video.
+Topic: {json.dumps(topic, ensure_ascii=False)}
+Pillar: {pillar} - {config.PILLARS[pillar]}
+Reference headlines: {json.dumps(news, ensure_ascii=False)[:6000]}
+
+Length: about {words} spoken words in total ({config.TARGET_MINUTES} minutes). Narration is spoken by the
+presenter in first person, friendly and energetic, short sentences, no stage directions, no emojis.
+Structure: hook scene (payoff in first 10 seconds), then 4-6 chapters of 2-4 minutes, then outro
+(recap + "free resources in the newsletter, link in the description" + one watch-next line).
+Each scene's narration is 20-70 words. {VISUAL_TYPES}
+
+Also write 5 vertical reels (30-60 s each, 70-140 words narration total per reel, hook in first sentence,
+last line points to the full video on the channel), each with 2-4 scenes in the same scene format.
+
+Return JSON exactly in this shape:
+{{"title":"<=70 chars","thumbnail_text":"2-4 punchy words","description_summary":"2-3 sentences for search",
+"tags":["..."],"hashtags":["#AI","...3 total"],
+"hook":[{{"narration":"...","visual":{{...}}}}],
+"chapters":[{{"name":"<=4 words","scenes":[{{"narration":"...","visual":{{...}}}}]}}],
+"outro":[{{"narration":"...","visual":{{...}}}}],
+"reels":[{{"title":"<=60 chars","scenes":[{{"narration":"...","visual":{{...}}}}]}}],
+"sources":[{{"claim":"...","url":"..."}}],
+"owner_insight":"the one line drawn from the owner's ecommerce finance and operations experience"}}"""
+    return gemini.generate(prompt, system=SYSTEM, temperature=0.8, max_tokens=30000)
+
+
+def word_count(script):
+    scenes = script.get("hook", []) + script.get("outro", [])
+    for c in script.get("chapters", []):
+        scenes += c.get("scenes", [])
+    return sum(len(s.get("narration", "").split()) for s in scenes)

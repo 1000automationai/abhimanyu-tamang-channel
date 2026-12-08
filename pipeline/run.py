@@ -1,0 +1,126 @@
+"""Daily run: research -> topic -> script -> safety -> voice -> graphics -> render -> reels -> upload."""
+import argparse
+import datetime as dt
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+from . import build, config, research, safety, script_writer, youtube
+
+
+def load_history():
+    if os.path.exists(config.STATE_FILE):
+        return json.load(open(config.STATE_FILE, encoding="utf-8"))
+    return []
+
+
+def save_history(h):
+    os.makedirs(os.path.dirname(config.STATE_FILE), exist_ok=True)
+    json.dump(h, open(config.STATE_FILE, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+
+
+def remotion(args):
+    cmd = ["npx", "remotion"] + args
+    print("[render]", " ".join(cmd))
+    subprocess.run(cmd, cwd=config.VIDEO_DIR, check=True)
+
+
+def write_json(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    json.dump(data, open(path, "w", encoding="utf-8"), ensure_ascii=False)
+    return path
+
+
+def description(script, props):
+    lines = [
+        "Free resources and the tools from this video: newsletter link coming soon",
+        "",
+        script.get("description_summary", ""),
+        "",
+        "CHAPTERS",
+        *build.chapter_timestamps(props),
+        "",
+        "SOURCES",
+        *[f"- {s.get('claim', '')}: {s.get('url', '')}" for s in script.get("sources", [])][:15],
+        "",
+        "DISCLOSURE",
+        f"{config.DISCLOSURE}. Script, voice and visuals are made with AI tools and checked by an automated review.",
+        "Prices and availability of tools change; always check official sites.",
+        "Educational content only. Not financial, legal or investment advice. Results vary.",
+        "",
+        " ".join(script.get("hashtags", [])[:3]),
+    ]
+    return "\n".join(lines)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--minutes", type=int, default=None, help="override target length (e.g. 2 for a test)")
+    ap.add_argument("--reels", type=int, default=5)
+    ap.add_argument("--no-upload", action="store_true")
+    a = ap.parse_args()
+    if a.minutes:
+        config.TARGET_MINUTES = a.minutes
+
+    today = dt.date.today().isoformat()
+    os.makedirs(config.OUT_DIR, exist_ok=True)
+    shutil.rmtree(config.PUBLIC_DIR, ignore_errors=True)
+    os.makedirs(config.PUBLIC_DIR, exist_ok=True)
+
+    history = load_history()
+    pillar = script_writer.pick_pillar(history)
+    news = research.fetch_items()
+    topic = script_writer.choose_topic(pillar, news, history)
+    print("[topic]", json.dumps(topic, ensure_ascii=False))
+
+    ok, script = False, None
+    for attempt in range(2):
+        script = script_writer.write_script(topic, pillar, news)
+        print(f"[script] attempt {attempt + 1}: {script_writer.word_count(script)} words")
+        ok, script, report = safety.check(script)
+        write_json(os.path.join(config.OUT_DIR, f"safety_report_{attempt + 1}.json"), report)
+        if ok:
+            break
+    write_json(os.path.join(config.OUT_DIR, "script.json"), script)
+    if not ok:
+        print("[safety] script failed the safety check twice - nothing is published today")
+        sys.exit(2)
+
+    # Long video
+    props = build.long_props(script)
+    pfile = write_json(os.path.join(config.VIDEO_DIR, "props", "long.json"), props)
+    video = os.path.join(config.OUT_DIR, "long.mp4")
+    remotion(["render", "src/index.ts", "Main", video, f"--props={pfile}", "--concurrency=100%"])
+    thumb = os.path.join(config.OUT_DIR, "thumbnail.png")
+    tfile = write_json(os.path.join(config.VIDEO_DIR, "props", "thumb.json"), build.thumb_props(script))
+    remotion(["still", "src/index.ts", "Thumb", thumb, f"--props={tfile}"])
+
+    # Reels
+    reel_files = []
+    for i, reel in enumerate(script.get("reels", [])[: a.reels]):
+        rp = build.reel_props(reel, i)
+        rfile = write_json(os.path.join(config.VIDEO_DIR, "props", f"reel{i}.json"), rp)
+        out = os.path.join(config.OUT_DIR, f"reel{i + 1}.mp4")
+        remotion(["render", "src/index.ts", "Reel", out, f"--props={rfile}", "--concurrency=100%"])
+        reel_files.append((out, reel))
+
+    desc = description(script, props)
+    open(os.path.join(config.OUT_DIR, "description.txt"), "w", encoding="utf-8").write(desc)
+
+    entry = {"date": today, "pillar": pillar, "title": script.get("title"), "youtube": None, "reels": []}
+    if not a.no_upload and youtube.ready():
+        entry["youtube"] = youtube.upload(video, script["title"], desc, script.get("tags", []), thumb)
+        for out, reel in reel_files:
+            rdesc = f"{reel.get('title', '')}\n\nFull video on the channel {config.HANDLE}\n\n{config.DISCLOSURE}. Educational only.\n#Shorts #AI"
+            entry["reels"].append(youtube.upload(out, f"{reel.get('title', '')} #Shorts", rdesc, script.get("tags", [])))
+    else:
+        print("[upload] skipped (test run or YouTube keys not set yet) - files are in the run's artifacts")
+    if not a.no_upload:  # test runs don't count toward the topic rotation
+        history.append(entry)
+        save_history(history)
+
+
+if __name__ == "__main__":
+    main()

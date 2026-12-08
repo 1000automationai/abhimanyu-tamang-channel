@@ -38,7 +38,8 @@ export const Visual: React.FC<{v: any; vertical?: boolean}> = ({v, vertical}) =>
   const frame = useCurrentFrame();
   const {fps, durationInFrames} = useVideoConfig();
   const big = vertical ? 92 : 96;
-  const pad = vertical ? '260px 70px 520px' : '150px 140px 220px';
+  // leave room for the presenter card (right side on 16:9, top-right on 9:16)
+  const pad = vertical ? '560px 70px 480px 70px' : '150px 520px 220px 140px';
   const type = v?.type || 'title';
 
   if (type === 'screen' && v.image) {

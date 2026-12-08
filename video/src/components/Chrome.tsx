@@ -50,8 +50,9 @@ export const Captions: React.FC<{words: any[]; vertical?: boolean}> = ({words, v
 
 // Small presenter card. Until the owner's lip-synced clip exists, a neutral placeholder is shown.
 export const Presenter: React.FC<{src: string | null; vertical?: boolean}> = ({src, vertical}) => {
-  const w = vertical ? 340 : 300;
-  const style: React.CSSProperties = {position: 'absolute', right: vertical ? 60 : 60, bottom: vertical ? 520 : 150, width: w,
+  const w = vertical ? 300 : 320;
+  const pos: React.CSSProperties = vertical ? {top: 190, right: 60} : {bottom: 150, right: 80};
+  const style: React.CSSProperties = {position: 'absolute', ...pos, width: w,
     height: w * 1.15, borderRadius: 28, overflow: 'hidden', border: `3px solid ${theme.accent}`, background: theme.panel,
     boxShadow: '0 20px 60px rgba(0,0,0,.6)'};
   if (src) {

@@ -47,6 +47,7 @@ jobs:
 
       - name: Make today's video
         env:
+          PYTHONUNBUFFERED: "1"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}

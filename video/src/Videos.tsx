@@ -54,7 +54,8 @@ export const Reel: React.FC<Props> = (p) => (
 export const Thumb: React.FC<{text: string; title: string; channel: string}> = ({text, channel}) => (
   <AbsoluteFill style={{fontFamily: theme.font, background: theme.bg, padding: 90, display: 'flex', justifyContent: 'center'}}>
     <AbsoluteFill style={{background: `radial-gradient(circle at 75% 40%, ${theme.accent}33 0%, transparent 55%)`}} />
-    <div style={{fontSize: 190, fontWeight: 800, lineHeight: 0.95, letterSpacing: -6, color: theme.text, maxWidth: 1100, textTransform: 'uppercase'}}>
+    <div style={{fontSize: Math.min(190, Math.floor(1100 / (0.66 * Math.max(4, ...text.split(' ').map((w) => w.length))))),
+      fontWeight: 800, lineHeight: 0.95, letterSpacing: -4, color: theme.text, maxWidth: 1100, textTransform: 'uppercase'}}>
       {text.split(' ').map((w, i, arr) => (
         <span key={i} style={{color: i === arr.length - 1 ? theme.accent : theme.text}}>{w} </span>
       ))}

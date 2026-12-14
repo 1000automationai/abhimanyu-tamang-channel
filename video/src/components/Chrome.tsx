@@ -55,15 +55,8 @@ export const Presenter: React.FC<{src: string | null; vertical?: boolean}> = ({s
   const style: React.CSSProperties = {position: 'absolute', ...pos, width: w,
     height: w * 1.15, borderRadius: 28, overflow: 'hidden', border: `3px solid ${theme.accent}`, background: theme.panel,
     boxShadow: '0 20px 60px rgba(0,0,0,.6)'};
-  if (src) {
-    return <div style={style}><OffthreadVideo src={staticFile(src)} style={{width: '100%', height: '100%', objectFit: 'cover'}} /></div>;
-  }
-  return (
-    <div style={{...style, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 8}}>
-      <div style={{fontSize: 96, fontWeight: 800, color: theme.accent}}>AT</div>
-      <div style={{fontSize: 18, color: theme.muted}}>presenter placeholder</div>
-    </div>
-  );
+  if (!src) return null; // faceless mode until the owner's video is ready
+  return <div style={style}><OffthreadVideo src={staticFile(src)} style={{width: '100%', height: '100%', objectFit: 'cover'}} /></div>;
 };
 
 export const Background: React.FC = () => {

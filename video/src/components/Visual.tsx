@@ -34,12 +34,14 @@ const Marked: React.FC<{text: string; marks?: string[]}> = ({text, marks = []}) 
   );
 };
 
-export const Visual: React.FC<{v: any; vertical?: boolean}> = ({v, vertical}) => {
+export const Visual: React.FC<{v: any; vertical?: boolean; presenter?: boolean}> = ({v, vertical, presenter}) => {
   const frame = useCurrentFrame();
   const {fps, durationInFrames} = useVideoConfig();
   const big = vertical ? 92 : 96;
   // leave room for the presenter card (right side on 16:9, top-right on 9:16)
-  const pad = vertical ? '560px 70px 480px 70px' : '150px 520px 220px 140px';
+  const pad = presenter
+    ? (vertical ? '560px 70px 480px 70px' : '150px 520px 220px 140px')
+    : (vertical ? '300px 70px 480px 70px' : '150px 140px 220px 140px');
   const type = v?.type || 'title';
 
   if (type === 'screen' && v.image) {

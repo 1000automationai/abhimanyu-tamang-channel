@@ -8,7 +8,7 @@ AUDIENCE = "US/UK English-speaking beginners and intermediates"
 
 # Target length of the long video (minutes). ~150 spoken words per minute.
 TARGET_MINUTES = int(os.getenv("TARGET_MINUTES", "16"))
-WORDS_PER_MINUTE = 150
+WORDS_PER_MINUTE = 135  # slower, more expressive delivery
 
 # Pillar rotation (20 slots = the agreed mix):
 # tools 30%, creator workflows 25%, make money with AI 20%,

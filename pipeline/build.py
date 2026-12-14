@@ -29,7 +29,7 @@ def _voice_and_time(scenes, prefix):
         if not text:
             continue
         rel = f"audio/{prefix}_{idx:03d}.mp3"
-        dur, words = tts.speak(text, os.path.join(config.PUBLIC_DIR, rel))
+        dur, words = tts.speak(text, os.path.join(config.PUBLIC_DIR, rel), s.get("mood"))
         frames = int(dur * FPS) + GAP
         built.append({
             "from": frame,

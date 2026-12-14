@@ -82,19 +82,30 @@ def _chunks(text, limit=260):
     return out
 
 
-def _chatterbox(text, path):
+# expression per mood: (exaggeration, cfg_weight). Lower cfg = slower, calmer pacing.
+MOODS = {
+    "excited": (0.85, 0.30),
+    "curious": (0.65, 0.32),
+    "warning": (0.70, 0.35),
+    "serious": (0.50, 0.38),
+    "calm": (0.40, 0.40),
+}
+TEMPO = float(os.getenv("VOICE_TEMPO", "0.92"))  # 0.92 = 8% slower, pitch unchanged
+PAUSE = float(os.getenv("VOICE_PAUSE", "0.32"))  # seconds between sentence groups
+
+
+def _chatterbox(text, path, mood=None):
     import numpy as np
     import soundfile as sf
 
     model = _chatterbox_model()
     ref = os.environ["VOICE_REF"]
     sr = model.sr
-    gap = np.zeros(int(sr * 0.18), dtype=np.float32)
+    gap = np.zeros(int(sr * PAUSE), dtype=np.float32)
+    exag, cfg = MOODS.get((mood or "").lower(), (0.6, 0.35))
     parts, words, t = [], [], 0.0
     for chunk in _chunks(text):
-        wav = model.generate(chunk, audio_prompt_path=ref,
-                             exaggeration=float(os.getenv("VOICE_EXAGGERATION", "0.55")),
-                             cfg_weight=float(os.getenv("VOICE_CFG", "0.5")))
+        wav = model.generate(chunk, audio_prompt_path=ref, exaggeration=exag, cfg_weight=cfg)
         a = wav.squeeze().cpu().numpy().astype(np.float32)
         dur = len(a) / sr
         toks = chunk.split()
@@ -109,17 +120,20 @@ def _chatterbox(text, path):
         t += dur + len(gap) / sr
     tmp = path + ".wav"
     sf.write(tmp, np.concatenate(parts), sr)
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp, "-af", "loudnorm=I=-16:TP=-1.5",
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp, "-af", f"atempo={TEMPO},loudnorm=I=-16:TP=-1.5",
                     "-ar", "44100", "-b:a", "160k", path], check=True)
     os.remove(tmp)
+    for w in words:  # captions follow the slowed-down audio
+        w["start"] /= TEMPO
+        w["end"] /= TEMPO
     return words
 
 
-def speak(text, path):
+def speak(text, path, mood=None):
     """Writes an mp3 at path; returns (seconds, words)."""
     engine = os.getenv("VOICE_ENGINE", "placeholder")
     if engine == "chatterbox" and os.getenv("VOICE_REF"):
-        words = _chatterbox(text, path)
+        words = _chatterbox(text, path, mood)
     else:
         words = asyncio.run(_edge(text, path, config.PLACEHOLDER_VOICE))
     dur = duration_seconds(path)

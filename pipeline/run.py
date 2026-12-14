@@ -92,7 +92,9 @@ def main():
         for h in final.get("rule_hits", [])[:10]:
             print("   word filter:", h)
         for prob in (final.get("review") or {}).get("problems", [])[:10]:
-            print("   reviewer:", str(prob)[:400])
+            print("   reviewer (blocking):", str(prob)[:400])
+        for prob in (final.get("review") or {}).get("soft", [])[:6]:
+            print("   reviewer (note only):", str(prob)[:300])
         if ok:
             break
     write_json(os.path.join(config.OUT_DIR, "script.json"), script)

@@ -50,13 +50,20 @@ def rule_scan(script):
 
 
 def ai_review(script):
-    prompt = f"""Review this video script against every hard rule in the rulebook.
+    prompt = f"""Review this video script against the rulebook.
 Script JSON: {json.dumps(script, ensure_ascii=False)[:60000]}
-Return JSON: {{"pass": true/false, "problems": ["quote the exact line and which rule it breaks"],
-"fixes": [{{"find":"exact text in narration/title","replace":"compliant rewrite"}}]}}
-Be strict about: investment advice, unproven income figures, guarantees, claims with no source,
-pretending the presenter personally did something, anything mass-produced or generic."""
-    return gemini.generate(prompt, system=SYSTEM, temperature=0.1, max_tokens=8000)
+Sort every issue into one of two lists:
+- "hard": would mislead viewers or break the law/platform rules. ONLY these: investment/financial advice;
+  income promises or invented earnings; a specific number, price, statistic or feature that is not backed by a
+  URL in "sources"; a claim that is false or that a tool's own website does not support; the presenter claiming
+  personal experience not in INSIGHTS.md; forum/social-media posts used as evidence.
+- "soft": everything else (structure, missing demo in a chapter, length, style, weak hook, generic wording).
+Return JSON: {{"hard": ["quote the exact line + rule"], "soft": ["..."],
+"fixes": [{{"find":"exact text in narration/title","replace":"compliant rewrite"}}]}}"""
+    r = gemini.generate(prompt, system=SYSTEM, temperature=0.1, max_tokens=8000)
+    r["pass"] = not r.get("hard")
+    r["problems"] = r.get("hard", [])
+    return r
 
 
 def apply_fixes(script, fixes):

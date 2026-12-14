@@ -48,6 +48,27 @@ jobs:
           python -m playwright install --with-deps chromium
           cd video && npm install --no-audit --no-fund
 
+      - name: Cache voice model
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-chatterbox-v1
+
+      - name: Prepare the owner's voice (kept in a GitHub secret, never in the code)
+        env:
+          VOICE_REF_B64: ${{ secrets.VOICE_REF_B64 }}
+        run: |
+          if [ -n "$VOICE_REF_B64" ]; then
+            printf '%s' "$VOICE_REF_B64" | base64 -d > "$RUNNER_TEMP/ref.ogg"
+            ffmpeg -v error -y -i "$RUNNER_TEMP/ref.ogg" -ac 1 -ar 24000 "$RUNNER_TEMP/voice_ref.wav"
+            pip install --quiet chatterbox-tts soundfile
+            echo "VOICE_REF=$RUNNER_TEMP/voice_ref.wav" >> "$GITHUB_ENV"
+            echo "VOICE_ENGINE=chatterbox" >> "$GITHUB_ENV"
+            echo "Owner's voice is ready"
+          else
+            echo "No voice sample secret yet - using the placeholder voice"
+          fi
+
       - name: Make today's video
         env:
           PYTHONUNBUFFERED: "1"

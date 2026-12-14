@@ -71,15 +71,45 @@ def apply_fixes(script, fixes):
     return json.loads(raw)
 
 
+def preclean(script):
+    """Cheap fixes before review: number cards without a source become plain title cards."""
+    def walk(scenes):
+        for sc in scenes or []:
+            v = sc.get("visual") or {}
+            if v.get("type") == "stat" and not str(v.get("source", "")).startswith("http"):
+                sc["visual"] = {"type": "title", "heading": v.get("label", "") or str(v.get("value", "")), "sub": ""}
+    walk(script.get("hook"))
+    walk(script.get("outro"))
+    for c in script.get("chapters", []):
+        walk(c.get("scenes"))
+    for r in script.get("reels", []):
+        walk(r.get("scenes"))
+    return script
+
+
+def repair(script, problems):
+    """Ask the writer to fix exactly the listed problems, cutting anything it cannot support."""
+    prompt = f"""This video script failed review. Fix EVERY problem listed. Where a claim, tool, feature, number or
+story cannot be supported by a listed official source, delete it or replace it with something you can support.
+Do not add new facts. Keep the same JSON shape and roughly the same length.
+Problems: {json.dumps(problems, ensure_ascii=False)}
+Script JSON: {json.dumps(script, ensure_ascii=False)}
+Return the full corrected script JSON only."""
+    fixed = gemini.generate(prompt, system=SYSTEM, temperature=0.3, max_tokens=30000)
+    return fixed if isinstance(fixed, dict) and fixed.get("chapters") else script
+
+
 def check(script):
-    """Returns (ok, script, report). Tries one automatic fix round."""
-    report = {"rule_hits": rule_scan(script)}
-    review = ai_review(script)
-    report["review"] = review
-    if review.get("pass") and not report["rule_hits"]:
-        return True, script, report
-    script = apply_fixes(script, review.get("fixes"))
+    """Returns (ok, script, report). Review -> automatic repair -> review again."""
+    script = preclean(script)
     hits = rule_scan(script)
+    review = ai_review(script)
+    report = {"rule_hits": hits, "review": review}
+    if review.get("pass") and not hits:
+        return True, script, report
+    problems = list(review.get("problems") or []) + [f"word filter: {h}" for h in hits]
+    script = preclean(repair(apply_fixes(script, review.get("fixes")), problems))
+    hits2 = rule_scan(script)
     review2 = ai_review(script)
-    report["after_fix"] = {"rule_hits": hits, "review": review2}
-    return bool(review2.get("pass") and not hits), script, report
+    report["after_fix"] = {"rule_hits": hits2, "review": review2}
+    return bool(review2.get("pass") and not hits2), script, report

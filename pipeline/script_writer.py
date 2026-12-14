@@ -63,7 +63,8 @@ Each scene's narration is 20-70 words.
 Voice rules: never say "I tested", "I use", "I saved", "I made" or describe personal results (the presenter is
 an AI version of the owner and has not personally done these things). Say "let's look at", "here's how", "you can".
 Only state prices, numbers or features that appear in the reference headlines or on the tool's own site, and list
-each one in "sources". Do not mention other creators' channels or incidents reported on forums or social media (Reddit, X, Quora):
+each one in "sources". Only feature tools whose official website URL you are sure of; never guess what a tool does
+from its name. Every "stat" visual needs a real source URL; if you have none, use a "title" visual instead. Do not mention other creators' channels or incidents reported on forums or social media (Reddit, X, Quora):
 use only official sites, documentation and established news outlets as sources. {VISUAL_TYPES}
 
 Also write 5 vertical reels (30-60 s each, 70-140 words narration total per reel, hook in first sentence,

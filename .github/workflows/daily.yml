@@ -54,19 +54,24 @@ jobs:
           path: ~/.cache/huggingface
           key: hf-chatterbox-v1
 
-      - name: Prepare the owner's voice (kept only in a GitHub secret, never in the code)
+      - name: Prepare the voice
         env:
           VOICE_REF_B64: ${{ secrets.VOICE_REF_B64 }}
+          ENGINE: ${{ vars.VOICE_ENGINE || 'kokoro' }}
         run: |
-          if [ -n "$VOICE_REF_B64" ]; then
+          if [ "$ENGINE" = "clone" ] && [ -n "$VOICE_REF_B64" ]; then
             printf '%s' "$VOICE_REF_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/ref.ogg"
             ffmpeg -v error -y -i "$RUNNER_TEMP/ref.ogg" -ac 1 -ar 24000 "$RUNNER_TEMP/voice_ref.wav"
             pip install --quiet chatterbox-tts soundfile
             echo "VOICE_REF=$RUNNER_TEMP/voice_ref.wav" >> "$GITHUB_ENV"
             echo "VOICE_ENGINE=chatterbox" >> "$GITHUB_ENV"
-            echo "Owner's voice is ready"
+            echo "Using the owner's cloned voice"
           else
-            echo "No voice sample yet - using the placeholder voice"
+            sudo apt-get install -y -qq espeak-ng
+            pip install --quiet "kokoro>=0.9" soundfile
+            echo "VOICE_ENGINE=kokoro" >> "$GITHUB_ENV"
+            echo "VOICE_NAME=${{ vars.VOICE_NAME || 'am_michael' }}" >> "$GITHUB_ENV"
+            echo "Using AI voice ${{ vars.VOICE_NAME || 'am_michael' }}"
           fi
 
       - name: Make today's video

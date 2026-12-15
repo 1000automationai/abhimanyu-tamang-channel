@@ -101,23 +101,23 @@ export const Reel: React.FC<Props> = (p) => (
 export const Thumb: React.FC<{text: string; title: string; channel: string; image?: string | null; emoji?: string}> = ({text, channel, image, emoji}) => {
   const words = (text || '').split(' ');
   const longest = Math.max(4, ...words.map((w) => w.length));
-  const size = Math.min(170, Math.floor((image ? 780 : 1100) / (0.62 * longest)));
+  const size = Math.min(150, Math.floor((image ? 620 : 1100) / (0.62 * longest)));
   return (
     <AbsoluteFill style={{fontFamily: theme.font, background: theme.bg, overflow: 'hidden'}}>
       <AbsoluteFill style={{background: `radial-gradient(circle at 78% 45%, ${theme.accent}40 0%, transparent 55%)`}} />
       {image ? (
-        <div style={{position: 'absolute', right: -60, top: 110, width: 640, height: 500, borderRadius: 26, overflow: 'hidden',
+        <div style={{position: 'absolute', right: -150, top: 120, width: 640, height: 480, borderRadius: 26, overflow: 'hidden',
           border: `6px solid ${theme.accent}`, transform: 'rotate(5deg)', boxShadow: `0 0 80px ${theme.accent}66, 0 30px 60px rgba(0,0,0,.7)`}}>
           <Img src={staticFile(image)} style={{width: 900, objectFit: 'cover', objectPosition: 'top left'}} />
         </div>
       ) : null}
       {image ? (
-        <svg width="210" height="140" viewBox="0 0 210 140" style={{position: 'absolute', left: 560, top: 300}}>
+        <svg width="210" height="140" viewBox="0 0 210 140" style={{position: 'absolute', left: 600, top: 330}}>
           <path d="M10 110 C 70 20, 130 20, 175 60" stroke={theme.accent} strokeWidth="16" fill="none" strokeLinecap="round" />
           <path d="M150 30 L 190 65 L 140 85 Z" fill={theme.accent} />
         </svg>
       ) : null}
-      <div style={{position: 'absolute', left: 70, top: 0, bottom: 0, display: 'flex', alignItems: 'center', maxWidth: image ? 700 : 1100}}>
+      <div style={{position: 'absolute', left: 70, top: 0, bottom: 0, display: 'flex', alignItems: 'center', maxWidth: image ? 640 : 1100}}>
         <div style={{fontSize: size, fontWeight: 900, lineHeight: 0.95, letterSpacing: -4, textTransform: 'uppercase',
           textShadow: '0 8px 0 #000, 0 0 30px rgba(0,0,0,.8)'}}>
           {words.map((w, i, arr) => (

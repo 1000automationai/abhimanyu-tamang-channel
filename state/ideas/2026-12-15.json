@@ -1,0 +1,80 @@
+{
+  "date": "2026-12-15",
+  "scheduled_pillar": "tools",
+  "ideas": [
+    {
+      "rank": 1,
+      "pillar": "tools",
+      "working_title": "You're Using AI the Hard Way. This Is the New Way",
+      "topic": "Replacing paid automation and app builder software with OpenAI's new voice-controlled desktop agent Skydive and Claude's on-device widget builder.",
+      "angle": "Viewers are tired of juggling multiple monthly subscriptions for automation and custom dashboards when new OS-level agents can execute desktop workflows and build apps on command for free.",
+      "why_now": "OpenAI just launched Skydive for hands-free computer control, and Anthropic rolled out native custom widget generation for iOS and Android.",
+      "what_viewers_get": "A step-by-step setup to automate daily desktop tasks using voice and spin up custom mobile widgets without writing a single line of code or paying for third-party automation tools.",
+      "source_urls": [
+        "https://techcrunch.com/2026/12/14/openais-skydive-offers-high-speed-voice-controlled-computer-use/",
+        "https://techcrunch.com/2026/12/15/claude-now-lets-you-create-widgets-on-ios-and-android/"
+      ],
+      "score": 10
+    },
+    {
+      "rank": 2,
+      "pillar": "tools",
+      "working_title": "Stop Paying for AI: Free Ad-Supported Tools Tested",
+      "topic": "Evaluating whether ad-supported AI platforms like Freebuff and unified multi-LLM managers like Galileo can replace $20/month model subscriptions.",
+      "angle": "With subscription fatigue hitting peak levels in the US and UK, viewers want to know if ad-funded compute genuinely matches paid frontier model performance.",
+      "why_now": "Freebuff secured $15M in YC-backed funding to scale free ad-supported AI access, while ex-Microsoft exec Joe Belfiore launched Galileo to unify fragmented chat platforms.",
+      "what_viewers_get": "A practical side-by-side benchmark of free ad-supported AI versus paid tiers, plus a guide to unifying chat history across models without extra software costs.",
+      "source_urls": [
+        "https://techcrunch.com/2026/12/15/freebuff-raises-15m-as-it-bets-ads-can-pay-for-free-ai-tools/",
+        "https://www.theverge.com/ai-artificial-intelligence/1056001/joe-belfiore-galileo-ai-chat-launch"
+      ],
+      "score": 9
+    },
+    {
+      "rank": 3,
+      "pillar": "tools",
+      "working_title": "Give Me 15 Minutes and You'll Master Agent Automations",
+      "topic": "A complete comparison and practical setup guide for the new wave of browser and desktop agents: Google's Gemini agent, OpenAI Skydive, and Instinct.",
+      "angle": "Agentic AI is moving from research demos to real operational tools; viewers want a clear, no-nonsense roadmap on which free agent setup actually saves hours on routine web tasks.",
+      "why_now": "Google released its autonomous Gemini agent in the US and Western markets, competing directly against Instinct and OpenAI's newly announced Skydive.",
+      "what_viewers_get": "A straightforward walkthrough setting up autonomous web and desktop tasks, comparing speed, error rates, and security boundaries across top agents.",
+      "source_urls": [
+        "https://techcrunch.com/2026/12/14/googles-new-gemini-agent-takes-on-muse-and-instinct/",
+        "https://techcrunch.com/2026/12/14/openais-skydive-offers-high-speed-voice-controlled-computer-use/",
+        "https://techcrunch.com/2026/12/15/uks-cma-orders-whatsapp-to-allow-other-ai-agents-after-it-blocked-instinct/"
+      ],
+      "score": 9
+    },
+    {
+      "rank": 4,
+      "pillar": "workflows",
+      "working_title": "Stop Paying for Music: Google Lyria 4 Changes Everything",
+      "topic": "Building high-retention creator content using Google Lyria 4's structured song outlines to avoid generic AI slop.",
+      "angle": "Audiences are increasingly repelled by low-effort AI slop; creators need professional, structured audio workflows that retain audience attention without expensive sound library licenses.",
+      "why_now": "Google dropped Lyria 4 featuring timestamped structural generation (verse, chorus, bridge), while audience research highlights viewers actively tuning out low-effort synthetic media.",
+      "what_viewers_get": "A workflow to produce custom, broadcast-ready dynamic music tracks and audio pacing for video projects directly from prompt outlines, saving hundreds in licensing fees.",
+      "source_urls": [
+        "https://www.theverge.com/ai-artificial-intelligence/1056741/google-lyria-4-ai-music",
+        "https://kidscreen.com/2026/05/04/report-young-viewers-are-rapidly-losing-interest-in-ai-made-content/"
+      ],
+      "score": 8
+    },
+    {
+      "rank": 5,
+      "pillar": "news",
+      "working_title": "This Week in AI: Desktop Agents Launch + 10 Updates",
+      "topic": "Weekly roundup covering OpenAI Skydive, Google Gemini's agent rollout, Claude's mobile widgets, and chip supply dynamics.",
+      "angle": "A high-velocity synthesis of the week's major tactical software launches, cutting through corporate noise to show what everyday users can actually download and use today.",
+      "why_now": "Major product launches from OpenAI, Google, and Anthropic hit the market simultaneously alongside critical infrastructure shifts at Nvidia and Perplexity.",
+      "what_viewers_get": "A rapid 15-minute briefing breaking down the practical utility of 10 new software updates, explaining exactly which tools are worth adopting this week.",
+      "source_urls": [
+        "https://techcrunch.com/2026/12/14/openais-skydive-offers-high-speed-voice-controlled-computer-use/",
+        "https://techcrunch.com/2026/12/14/googles-new-gemini-agent-takes-on-muse-and-instinct/",
+        "https://techcrunch.com/2026/12/15/claude-now-lets-you-create-widgets-on-ios-and-android/",
+        "https://techcrunch.com/2026/12/14/perplexity-raises-at-35-billion-valuation-with-participation-from-nvidia/"
+      ],
+      "score": 8
+    }
+  ],
+  "chosen": null
+}

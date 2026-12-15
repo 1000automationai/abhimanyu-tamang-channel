@@ -132,7 +132,9 @@ def _chatterbox(text, path, mood=None):
 _kokoro = {}
 
 # Kokoro (Apache-2.0): small, realistic, fast on CPU. Voice ids e.g. am_michael, bm_george, af_heart.
-KOKORO_SPEED = {"excited": 1.02, "curious": 0.97, "warning": 0.94, "serious": 0.93, "calm": 0.9}
+# Owner wants a deeper, steady voice: small speed changes per mood, pitch lowered a little (tempo kept).
+KOKORO_SPEED = {"excited": 1.0, "curious": 0.97, "warning": 0.95, "serious": 0.95, "calm": 0.93}
+PITCH = float(os.getenv("VOICE_PITCH", "0.93"))  # 1.0 = natural; 0.93 = about 1.3 semitones deeper
 
 
 def _kokoro_say(text, path, mood=None, voice=None):
@@ -173,7 +175,8 @@ def _kokoro_say(text, path, mood=None, voice=None):
         t += len(gap) / sr
     tmp = path + ".wav"
     sf.write(tmp, np.concatenate(parts), sr)
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp, "-af", "loudnorm=I=-16:TP=-1.5",
+    deepen = f"asetrate={sr}*{PITCH},aresample={sr},atempo={1 / PITCH:.5f}," if PITCH != 1.0 else ""
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp, "-af", deepen + "bass=g=2:f=120,loudnorm=I=-16:TP=-1.5",
                     "-ar", "44100", "-b:a", "160k", path], check=True)
     os.remove(tmp)
     # join punctuation-only tokens onto the previous word for cleaner captions

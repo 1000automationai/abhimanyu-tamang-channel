@@ -8,7 +8,7 @@ from . import config
 
 
 def capture(urls):
-    """Returns {url: 'screens/<file>.png'} for pages that loaded."""
+    """Returns {url: ('screens/<file>.png', width, height)} for pages that loaded."""
     out_dir = os.path.join(config.PUBLIC_DIR, "screens")
     os.makedirs(out_dir, exist_ok=True)
     done = {}
@@ -33,9 +33,12 @@ def capture(urls):
                         break
                     except Exception:  # noqa: BLE001
                         pass
-                page.screenshot(path=path)
+                # a tall capture lets the video scroll down the page like a screen recording
+                height = page.evaluate("() => Math.max(document.body.scrollHeight, document.documentElement.scrollHeight)")
+                height = int(max(900, min(height or 900, 2700)))
+                page.screenshot(path=path, full_page=True, clip={"x": 0, "y": 0, "width": 1440, "height": height})
                 if os.path.getsize(path) > 15000:
-                    done[url] = f"screens/{name}"
+                    done[url] = (f"screens/{name}", 1440, height)
                 page.close()
             except Exception as e:  # noqa: BLE001
                 print(f"[screens] failed {url}: {e}")

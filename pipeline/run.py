@@ -55,12 +55,55 @@ def description(script, props):
     return "\n".join(lines)
 
 
+def render_all(script, a):
+    """Voice + visuals + render for the long video, thumbnail and reels. Returns file paths and props."""
+    # Long video
+    props = build.long_props(script)
+    pfile = write_json(os.path.join(config.VIDEO_DIR, "props", "long.json"), props)
+    video = os.path.join(config.OUT_DIR, "long.mp4")
+    remotion(["render", "src/index.ts", "Main", video, f"--props={pfile}", "--concurrency=100%"])
+    thumb = os.path.join(config.OUT_DIR, "thumbnail.png")
+    tfile = write_json(os.path.join(config.VIDEO_DIR, "props", "thumb.json"), build.thumb_props(script, props))
+    remotion(["still", "src/index.ts", "Thumb", thumb, f"--props={tfile}"])
+
+    # Reels
+    reel_files = []
+    for i, reel in enumerate(script.get("reels", [])[: a.reels]):
+        rp = build.reel_props(reel, i)
+        rfile = write_json(os.path.join(config.VIDEO_DIR, "props", f"reel{i}.json"), rp)
+        out = os.path.join(config.OUT_DIR, f"reel{i + 1}.mp4")
+        remotion(["render", "src/index.ts", "Reel", out, f"--props={rfile}", "--concurrency=100%"])
+        reel_files.append((out, reel))
+
+    desc = description(script, props)
+    open(os.path.join(config.OUT_DIR, "description.txt"), "w", encoding="utf-8").write(desc)
+
+    return video, thumb, reel_files, props, desc
+
+
+def render_only(a):
+    """Re-render a saved script (no AI writing, no upload) - used to test new visuals."""
+    script = json.load(open(a.script, encoding="utf-8"))
+    if a.preview:  # keep the hook + first N scenes so a test renders in minutes
+        left = a.preview
+        for c in script.get("chapters", []):
+            c["scenes"] = c.get("scenes", [])[:max(0, left)]
+            left -= len(c["scenes"])
+        script["chapters"] = [c for c in script.get("chapters", []) if c["scenes"]]
+        script["outro"] = script.get("outro", [])[:1]
+    write_json(os.path.join(config.OUT_DIR, "script.json"), script)
+    render_all(script, a)
+    print("[run] re-render finished - files are in the run's artifacts")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--minutes", type=int, default=None, help="override target length (e.g. 2 for a test)")
     ap.add_argument("--reels", type=int, default=5)
     ap.add_argument("--no-upload", action="store_true")
     ap.add_argument("--topic", type=int, default=None, help="which of the evening's 5 topic options to make (1-5)")
+    ap.add_argument("--script", default=None, help="re-render an already checked script.json (no AI writing)")
+    ap.add_argument("--preview", type=int, default=0, help="test: keep only the first N scenes of the long video")
     a = ap.parse_args()
     if a.minutes:
         config.TARGET_MINUTES = a.minutes
@@ -71,6 +114,9 @@ def main():
     os.makedirs(config.PUBLIC_DIR, exist_ok=True)
 
     history = load_history()
+    if a.script:
+        render_only(a)
+        return
     news = research.fetch_items()
     topic, pillar = ideas.chosen_topic(a.topic)
     if topic and not a.no_upload and any(h.get("ideas_date") == topic.get("_ideas_date") for h in history):
@@ -106,26 +152,7 @@ def main():
         print("[safety] script failed the safety check twice - nothing is published today")
         sys.exit(2)
 
-    # Long video
-    props = build.long_props(script)
-    pfile = write_json(os.path.join(config.VIDEO_DIR, "props", "long.json"), props)
-    video = os.path.join(config.OUT_DIR, "long.mp4")
-    remotion(["render", "src/index.ts", "Main", video, f"--props={pfile}", "--concurrency=100%"])
-    thumb = os.path.join(config.OUT_DIR, "thumbnail.png")
-    tfile = write_json(os.path.join(config.VIDEO_DIR, "props", "thumb.json"), build.thumb_props(script))
-    remotion(["still", "src/index.ts", "Thumb", thumb, f"--props={tfile}"])
-
-    # Reels
-    reel_files = []
-    for i, reel in enumerate(script.get("reels", [])[: a.reels]):
-        rp = build.reel_props(reel, i)
-        rfile = write_json(os.path.join(config.VIDEO_DIR, "props", f"reel{i}.json"), rp)
-        out = os.path.join(config.OUT_DIR, f"reel{i + 1}.mp4")
-        remotion(["render", "src/index.ts", "Reel", out, f"--props={rfile}", "--concurrency=100%"])
-        reel_files.append((out, reel))
-
-    desc = description(script, props)
-    open(os.path.join(config.OUT_DIR, "description.txt"), "w", encoding="utf-8").write(desc)
+    video, thumb, reel_files, props, desc = render_all(script, a)
 
     entry = {"date": today, "ideas_date": (topic or {}).get("_ideas_date"), "pillar": pillar,
              "title": script.get("title"), "youtube": None, "reels": []}

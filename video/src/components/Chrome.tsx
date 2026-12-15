@@ -38,7 +38,7 @@ export const Captions: React.FC<{words: any[]; vertical?: boolean}> = ({words, v
   const start = Math.floor(idx / size) * size;
   const group = words.slice(start, start + size);
   return (
-    <div style={{position: 'absolute', left: 0, right: 0, bottom: vertical ? 380 : 64, display: 'flex', justifyContent: 'center'}}>
+    <div style={{position: 'absolute', left: 0, right: 0, bottom: vertical ? 250 : 64, display: 'flex', justifyContent: 'center'}}>
       <div style={{textAlign: 'center', fontSize: vertical ? 74 : 54, fontWeight: 900, lineHeight: 1.15, maxWidth: vertical ? 960 : 1500,
         textTransform: 'uppercase', letterSpacing: -0.5}}>
         {group.map((w, i) => {

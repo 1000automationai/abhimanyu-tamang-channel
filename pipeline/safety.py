@@ -49,8 +49,18 @@ def rule_scan(script):
     return hits
 
 
+KNOWN_URLS = []  # links fetched live from news feeds today (set by run.py)
+
+
 def ai_review(script):
+    import datetime as dt
+    today = dt.date.today().isoformat()
     prompt = f"""Review this video script against the rulebook.
+TODAY'S DATE IS {today}. Your own training knowledge is older than today, so tools, models and launches you have
+never heard of can be real. Never call a tool, feature or URL invented, fabricated or "future-dated" just because
+you don't know it or because its date is recent; dates up to {today} are in the past. These links were fetched
+live from established news outlets today and are real: {json.dumps(KNOWN_URLS[:80])}
+A claim counts as backed when a related URL from that list or an official site appears in "sources".
 Script JSON: {json.dumps(script, ensure_ascii=False)[:60000]}
 Sort every issue into one of two lists:
 - "hard": would mislead viewers or break the law/platform rules. ONLY these: investment/financial advice;
@@ -98,7 +108,8 @@ def repair(script, problems):
     """Ask the writer to fix exactly the listed problems, cutting anything it cannot support."""
     prompt = f"""This video script failed review. Fix EVERY problem listed. Where a claim, tool, feature, number or
 story cannot be supported by a listed official source, delete it or replace it with something you can support.
-Do not add new facts. Keep the same JSON shape and roughly the same length.
+Do not add new facts. Keep the same JSON shape. Copy every scene that has no listed problem word for word;
+change only the lines named, so the script keeps its full length.
 Problems: {json.dumps(problems, ensure_ascii=False)}
 Script JSON: {json.dumps(script, ensure_ascii=False)}
 Return the full corrected script JSON only."""

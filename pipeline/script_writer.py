@@ -84,6 +84,43 @@ Return JSON exactly in this shape:
     return gemini.generate(prompt, system=SYSTEM, temperature=0.8, max_tokens=30000)
 
 
+def expand(script, topic, news):
+    """The one-shot script usually comes out at half length. Rewrite each chapter to its share of the target."""
+    target = config.TARGET_MINUTES * config.WORDS_PER_MINUTE
+    have = word_count(script)
+    chapters = script.get("chapters", [])
+    if not chapters or have >= target * 0.85:
+        return script
+    hook_outro = sum(len(s.get("narration", "").split()) for s in script.get("hook", []) + script.get("outro", []))
+    per = max(250, int((target - hook_outro) / len(chapters)))
+    for i, ch in enumerate(chapters):
+        now = sum(len(s.get("narration", "").split()) for s in ch.get("scenes", []))
+        if now >= per * 0.85:
+            continue
+        prompt = f"""Expand chapter {i + 1} of {len(chapters)} of this video script to about {per} spoken words
+(it has {now} now). Video topic: {json.dumps(topic, ensure_ascii=False)}
+Whole script for context (do not repeat what other chapters say):
+{json.dumps({"title": script.get("title"), "chapters": [c.get("name") for c in chapters]}, ensure_ascii=False)}
+Chapter to expand: {json.dumps(ch, ensure_ascii=False)}
+Sources you may use: {json.dumps(script.get("sources", []), ensure_ascii=False)}
+Reference headlines: {json.dumps(news, ensure_ascii=False)[:4000]}
+
+Add depth, not padding: concrete step-by-step how-to (where to click, what to type, what to expect), simple
+examples, common mistakes and who each option suits. Keep every fact backed by the sources above; do not add new
+prices, numbers or features that are not in them. Keep the same voice rules (never "I tested/I use"). Each scene's
+narration 20-70 words with a "mood" and a "visual" as before. {VISUAL_TYPES}
+Return JSON: {{"name":"{ch.get('name', '')}","scenes":[{{"narration":"...","mood":"...","visual":{{...}}}}],
+"new_sources":[{{"claim":"...","url":"..."}}]}}"""
+        try:
+            r = gemini.generate(prompt, system=SYSTEM, temperature=0.7, max_tokens=12000)
+            if r.get("scenes"):
+                chapters[i] = {"name": r.get("name") or ch.get("name"), "scenes": r["scenes"]}
+                script.setdefault("sources", []).extend(r.get("new_sources") or [])
+        except Exception as e:  # keep the shorter chapter rather than lose the day
+            print(f"[script] could not expand chapter {i + 1}: {e}")
+    return script
+
+
 def word_count(script):
     scenes = script.get("hook", []) + script.get("outro", [])
     for c in script.get("chapters", []):

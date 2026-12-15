@@ -81,10 +81,14 @@ def main():
         topic = script_writer.choose_topic(pillar, news, history)
     print("[topic]", json.dumps(topic, ensure_ascii=False))
 
+    safety.KNOWN_URLS[:] = [n.get("url") for n in news if "reddit.com" not in (n.get("url") or "")]
+    safety.KNOWN_URLS += [u for u in (topic or {}).get("source_urls", []) if u]
     ok, script = False, None
     for attempt in range(2):
         script = script_writer.write_script(topic, pillar, news)
         print(f"[script] attempt {attempt + 1}: {script_writer.word_count(script)} words")
+        script = script_writer.expand(script, topic, news)
+        print(f"[script] after expanding chapters: {script_writer.word_count(script)} words")
         ok, script, report = safety.check(script)
         write_json(os.path.join(config.OUT_DIR, f"safety_report_{attempt + 1}.json"), report)
         final = report.get("after_fix", report)

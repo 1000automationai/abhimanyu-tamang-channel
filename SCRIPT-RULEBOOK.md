@@ -11,7 +11,7 @@
 3. 4–6 chapters of 2–4 min, each named for the top progress bar.
 4. Every chapter has a real demo (a real tool website), example or number with a source.
 5. One owner insight per video: use a line from INSIGHTS.md; if none fits, give a practical ecommerce/operations observation phrased generally ("In ecommerce operations, ..."), never as a personal story.
-6. Last 30 s: recap, free resource (newsletter), one "watch next".
+6. Last 30 s: recap, "official links in the description" (there is no newsletter yet; never promise one), one "watch next".
 
 ## Titles (pick one formula, under 70 characters)
 - Stop paying for X / Free beats paid ("Free AI Tools That Replace $200/Month of Software")

@@ -58,7 +58,7 @@ Reference headlines: {json.dumps(news, ensure_ascii=False)[:6000]}
 Length: about {words} spoken words in total ({config.TARGET_MINUTES} minutes). Narration is spoken by the
 presenter in first person, friendly and energetic, short sentences, no stage directions, no emojis.
 Structure: hook scene (payoff in first 10 seconds), then 4-6 chapters of 2-4 minutes, then outro
-(recap + "free resources in the newsletter, link in the description" + one watch-next line).
+(recap + "official links for every tool are in the description" + one watch-next line).
 Each scene's narration is 20-70 words. Give every scene a "mood" that matches what is being said:
 "excited" (big reveal, great free tool), "curious" (question, mystery), "warning" (risk, catch, mistake to avoid),
 "serious" (facts, numbers, explanations), "calm" (recap, outro). Vary moods so the voice is never monotone.

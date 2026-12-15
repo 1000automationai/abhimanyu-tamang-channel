@@ -53,7 +53,7 @@ def _attach_screens(scenes):
             if v.get("url") in shots:
                 v["image"] = shots[v["url"]]
             else:  # page did not load -> fall back to a title card
-                sc["visual"] = {"type": "title", "heading": v.get("heading", ""), "sub": v.get("url", "")}
+                sc["visual"] = {"type": "title", "heading": v.get("heading", ""), "sub": ""}
 
 
 def long_props(script):

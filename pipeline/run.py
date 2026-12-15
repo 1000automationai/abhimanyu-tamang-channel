@@ -35,7 +35,7 @@ def write_json(path, data):
 
 def description(script, props):
     lines = [
-        "Free resources and the tools from this video: newsletter link coming soon",
+        "Official links for every tool in this video are listed under SOURCES below.",
         "",
         script.get("description_summary", ""),
         "",
@@ -43,7 +43,7 @@ def description(script, props):
         *build.chapter_timestamps(props),
         "",
         "SOURCES",
-        *[f"- {s.get('claim', '')}: {s.get('url', '')}" for s in script.get("sources", [])][:15],
+        *[f"- {s.get('claim', '')}: {s.get('url', '')}" for s in {x.get('url'): x for x in script.get("sources", []) if x.get('url')}.values()][:15],
         "",
         "DISCLOSURE",
         f"{config.DISCLOSURE}. Script, voice and visuals are made with AI tools and checked by an automated review.",

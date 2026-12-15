@@ -35,6 +35,14 @@ FEEDS = [
     "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
     "https://news.google.com/rss/search?q=new+AI+tool+launch&hl=en-US&gl=US&ceid=US:en",
     "https://news.google.com/rss/search?q=free+AI+tool&hl=en-US&gl=US&ceid=US:en",
+    # what people are talking about (trend signals only, never used as evidence)
+    "https://www.reddit.com/r/artificial/top/.rss?t=week",
+    "https://www.reddit.com/r/ChatGPT/top/.rss?t=week",
+    "https://www.reddit.com/r/singularity/top/.rss?t=week",
+    "https://www.reddit.com/r/SaaS/top/.rss?t=week",
+    # startups, investors and big-tech moves (views-by-rudraksh style topics)
+    "https://news.google.com/rss/search?q=Y+Combinator+OR+Sequoia+AI+startups&hl=en-US&gl=US&ceid=US:en",
+    "https://news.google.com/rss/search?q=OpenAI+OR+Anthropic+OR+Nvidia+OR+DeepSeek&hl=en-US&gl=US&ceid=US:en",
 ]
 
 # Placeholder voice until the owner's cloned voice is ready (testing only, never published)

@@ -129,10 +129,70 @@ def _chatterbox(text, path, mood=None):
     return words
 
 
+_kokoro = {}
+
+# Kokoro (Apache-2.0): small, realistic, fast on CPU. Voice ids e.g. am_michael, bm_george, af_heart.
+KOKORO_SPEED = {"excited": 1.02, "curious": 0.97, "warning": 0.94, "serious": 0.93, "calm": 0.9}
+
+
+def _kokoro_say(text, path, mood=None, voice=None):
+    import numpy as np
+    import soundfile as sf
+    from kokoro import KPipeline
+
+    voice = voice or os.getenv("VOICE_NAME", "am_michael")
+    lang = "b" if voice.startswith("b") else "a"
+    if lang not in _kokoro:
+        _kokoro[lang] = KPipeline(lang_code=lang)
+    base = float(os.getenv("VOICE_SPEED", "0.95"))
+    speed = base * KOKORO_SPEED.get((mood or "").lower(), 1.0) / 0.95
+    sr = 24000
+    gap = np.zeros(int(sr * PAUSE), dtype=np.float32)
+    parts, words, t = [], [], 0.0
+    for chunk in _chunks(text, limit=300):
+        for res in _kokoro[lang](chunk, voice=voice, speed=speed):
+            audio = res.audio if hasattr(res, "audio") else res[2]
+            a = np.asarray(audio.cpu().numpy() if hasattr(audio, "cpu") else audio, dtype=np.float32)
+            toks = getattr(res, "tokens", None) or []
+            timed = [tk for tk in toks if getattr(tk, "start_ts", None) is not None and tk.text.strip()]
+            if timed:
+                for tk in timed:
+                    words.append({"text": tk.text, "start": t + tk.start_ts, "end": t + (tk.end_ts or tk.start_ts + 0.2)})
+            else:
+                dur = len(a) / sr
+                ws = (res.graphemes if hasattr(res, "graphemes") else chunk).split()
+                tot = sum(len(w) + 2 for w in ws) or 1
+                pos = t
+                for w in ws:
+                    d = dur * (len(w) + 2) / tot
+                    words.append({"text": w, "start": pos, "end": pos + d})
+                    pos += d
+            parts += [a]
+            t += len(a) / sr
+        parts.append(gap)
+        t += len(gap) / sr
+    tmp = path + ".wav"
+    sf.write(tmp, np.concatenate(parts), sr)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp, "-af", "loudnorm=I=-16:TP=-1.5",
+                    "-ar", "44100", "-b:a", "160k", path], check=True)
+    os.remove(tmp)
+    # join punctuation-only tokens onto the previous word for cleaner captions
+    clean = []
+    for w in words:
+        if clean and all(ch in ".,!?;:'\")-" for ch in w["text"]):
+            clean[-1]["text"] += w["text"]
+            clean[-1]["end"] = w["end"]
+        else:
+            clean.append(w)
+    return clean
+
+
 def speak(text, path, mood=None):
     """Writes an mp3 at path; returns (seconds, words)."""
-    engine = os.getenv("VOICE_ENGINE", "placeholder")
-    if engine == "chatterbox" and os.getenv("VOICE_REF"):
+    engine = os.getenv("VOICE_ENGINE", "kokoro")
+    if engine == "kokoro":
+        words = _kokoro_say(text, path, mood)
+    elif engine == "chatterbox" and os.getenv("VOICE_REF"):
         words = _chatterbox(text, path, mood)
     else:
         words = asyncio.run(_edge(text, path, config.PLACEHOLDER_VOICE))

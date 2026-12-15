@@ -3,7 +3,7 @@ import os
 
 CHANNEL_NAME = "Abhimanyu Tamang"
 HANDLE = "@AbhimanyuTamangAI"
-DISCLOSURE = "Presented by an AI version of Abhimanyu Tamang"
+DISCLOSURE = "Narrated with an AI voice"
 AUDIENCE = "US/UK English-speaking beginners and intermediates"
 
 # Target length of the long video (minutes). ~150 spoken words per minute.

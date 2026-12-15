@@ -15,6 +15,12 @@ on:
       topic:
         description: "Which of tonight's 5 topic options to make (1-5, blank = top-ranked)"
         default: ""
+      script:
+        description: "Re-render a saved script instead of writing a new one (e.g. tests/ai-agents-script.json)"
+        default: ""
+      preview:
+        description: "Test only: keep the first N scenes (0 = whole video)"
+        default: "0"
   schedule:
     - cron: "7 20 * * *" # every day 1:37 AM India time (after the owner's 7 PM-1 AM choice window); only when ENABLE_DAILY = true
 
@@ -87,6 +93,9 @@ jobs:
           if [ -n "${{ inputs.minutes }}" ]; then ARGS="$ARGS --minutes ${{ inputs.minutes }}"; fi
           if [ -n "${{ inputs.reels }}" ]; then ARGS="$ARGS --reels ${{ inputs.reels }}"; fi
           if [ -n "${{ inputs.topic }}" ]; then ARGS="$ARGS --topic ${{ inputs.topic }}"; fi
+          if [ -n "${{ inputs.script }}" ]; then ARGS="$ARGS --script ${{ inputs.script }}"; fi
+          if [ -n "${{ inputs.preview }}" ] && [ "${{ inputs.preview }}" != "0" ]; then ARGS="$ARGS --preview ${{ inputs.preview }}"; fi
+          echo "Running: python -m pipeline.run $ARGS"
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.upload }}" != "true" ]; then ARGS="$ARGS --no-upload"; fi
           python -m pipeline.run $ARGS
 
